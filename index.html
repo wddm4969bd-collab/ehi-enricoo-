@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>ehi</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --accent: #ff4f87;
+  --surface: #ffffff;
+  --surface2: #fff8fb;
+  --border: #fce4ee;
+}
+
+body {
+  font-family: 'Inter', system-ui, sans-serif;
+  background: linear-gradient(135deg, #ef709b 0%, #fa9372 100%);
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 20px;
+  color: #1a1118;
+}
+
+.card {
+  background: var(--surface);
+  border-radius: 28px;
+  padding: 40px 30px;
+  max-width: 480px;
+  width: 100%;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+}
+
+.step { display: none; }
+.step.active { display: block; animation: fadeIn 0.4s ease; }
+@keyframes fadeIn { from {opacity:0; transform:translateY(10px);} to {opacity:1; transform:translateY(0);} }
+
+.badge {
+  background: #fff0f5; color: var(--accent); padding: 6px 14px; border-radius: 50px;
+  font-size: 12px; font-weight: 700; display: inline-block; margin-bottom: 16px;
+}
+
+h1 { font-size: 26px; margin: 12px 0; }
+p { line-height: 1.6; color: #555; margin-bottom: 20px; }
+
+.btn {
+  width: 100%; padding: 16px; border: none; border-radius: 16px;
+  font-size: 16px; font-weight: 600; cursor: pointer; margin: 8px 0;
+}
+.btn-primary { background: linear-gradient(135deg, #ff4f87, #fa7c5e); color: white; }
+.btn-ghost { background: #f8f8f8; border: 1px solid #ddd; color: #666; }
+
+.act-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 20px 0; }
+.act-card {
+  padding: 20px; border: 2px solid #eee; border-radius: 16px; cursor: pointer; transition: all 0.2s;
+}
+.act-card:hover, .act-card.selected { border-color: var(--accent); background: #fff0f5; }
+</style>
+</head>
+<body>
+<div class="card">
+
+  <!-- STEP 1 -->
+  <div class="step active" id="step1">
+    <div class="badge">Analisi · v2.0</div>
+    <h1>Ciao 😊</h1>
+    <p>Alcune decisioni meritano un minimo di analisi.</p>
+    <p>Questa è una di quelle.</p>
+    <button class="btn btn-primary" onclick="goTo('step1b')">Avvia analisi →</button>
+  </div>
+
+  <!-- STEP 1b -->
+  <div class="step" id="step1b">
+    <div class="badge">Calibrazione</div>
+    <h1>Prima di procedere...</h1>
+    <p>Per calibrare l'algoritmo, dimmi quanto ci conosciamo.</p>
+    <input type="range" min="0" max="100" value="60" style="width:100%" oninput="this.nextElementSibling.innerHTML = this.value + '%'">
+    <p style="text-align:center; margin:10px 0;" id="knowValue">60%</p>
+    <button class="btn btn-primary" onclick="startAnalysis()">Continua →</button>
+  </div>
+
+  <!-- STEP 2 -->
+  <div class="step" id="step2">
+    <div class="badge">Elaborazione</div>
+    <h1>Analisi in corso...</h1>
+    <p id="progress">0%</p>
+    <button class="btn btn-primary" onclick="goTo('step3')">Continua</button>
+  </div>
+
+  <!-- STEP 3 -->
+  <div class="step" id="step3">
+    <div class="badge">Risultato</div>
+    <h1 style="font-size:48px; color:var(--accent)">99.8%</h1>
+    <p>Probabilità di una bella serata</p>
+    <button class="btn btn-primary" onclick="goTo('step4')">Continua →</button>
+  </div>
+
+  <!-- STEP 4 -->
+  <div class="step" id="step4">
+    <div class="badge">Pianificazione</div>
+    <h1>Un'ultima variabile</h1>
+    <div class="act-grid">
+      <div class="act-card" onclick="selectAct(this)">🍷 Aperitivo</div>
+      <div class="act-card" onclick="selectAct(this)">🍝 Cena</div>
+      <div class="act-card" onclick="selectAct(this)">🍦 Gelato</div>
+      <div class="act-card" onclick="selectAct(this)">🌆 Passeggiata</div>
+    </div>
+    <button class="btn btn-primary" onclick="goTo('step5')">Continua →</button>
+  </div>
+
+  <!-- STEP 5 -->
+  <div class="step" id="step5">
+    <div class="badge">Analisi completata</div>
+    <h2>E quindi... ti andrebbe di uscire con me? ❤️</h2>
+    <p>Prometto una conversazione interessante e almeno un sorriso.</p>
+    <button class="btn btn-primary" onclick="goTo('step7')">Sì 😍</button>
+    <button class="btn btn-ghost" id="noBtn">Forse no</button>
+  </div>
+
+  <!-- STEP 7 -->
+  <div class="step" id="step7">
+    <div class="badge">Confermato ✓</div>
+    <h1>Prenotazione completata 🎉</h1>
+    <p>Non vedo l'ora. ❤️</p>
+  </div>
+
+</div>
+
+<script>
+function goTo(id) {
+  document.querySelectorAll('.step').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function startAnalysis() {
+  goTo('step2');
+  let p = 0;
+  const int = setInterval(() => {
+    p += Math.random() * 25;
+    if (p > 100) p = 100;
+    document.getElementById('progress').textContent = Math.floor(p) + '%';
+    if (p >= 100) {
+      clearInterval(int);
+      setTimeout(() => goTo('step3'), 600);
+    }
+  }, 120);
+}
+
+function selectAct(el) {
+  document.querySelectorAll('.act-card').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+}
+
+// Pulsante "no" che scappa
+const noBtn = document.getElementById('noBtn');
+noBtn.addEventListener('mouseover', () => {
+  const x = Math.random() * 200 - 100;
+  const y = Math.random() * 100 - 50;
+  noBtn.style.transform = `translate(${x}px, ${y}px)`;
+});
+noBtn.addEventListener('click', () => {
+  noBtn.textContent = "Troppo tardi 😏";
+});
+</script>
+</body>
+</html>
